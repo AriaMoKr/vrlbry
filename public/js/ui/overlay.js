@@ -143,7 +143,7 @@ export class Overlay {
         <button class="ov-loading-debug" hidden>Copy debug info</button>
       </div>
       <section class="ov-card" aria-label="Library">
-        <header><span class="ov-brand">vrlbry</span><span class="ov-version"></span><span class="ov-tools"><a class="ov-hallway" href="${esc(way.url)}" title="${esc(way.title)}">${esc(way.label)}</a><button class="ov-rescan" aria-label="Rescan the ZIM folder" title="Rescan the ZIM folder">⟳</button><button class="ov-collapse" aria-label="Collapse" title="Collapse">–</button></span></header>
+        <header><span class="ov-brand">vrlbry</span><span class="ov-version"></span><span class="ov-tools"><a class="ov-hallway" href="${esc(way.url)}" title="${esc(way.title)}">${esc(way.label)}</a><button class="ov-rescan" aria-label="Rescan the ZIM folder" title="Rescan the ZIM folder">⟳</button><button class="ov-collapse" aria-expanded="true" aria-label="Collapse" title="Collapse">–</button></span></header>
         <div class="ov-session" role="status" hidden><span class="ov-session-text"></span><button class="ov-session-leave" title="Leave the shared session">Leave</button>
           <div class="ov-session-invite" hidden>To join from a phone or a computer, open <span class="ov-invite-link"></span></div></div>
         <div class="ov-libs"></div>
@@ -847,6 +847,7 @@ export class Overlay {
     btn.textContent = collapsed ? '+' : '–';
     btn.title = collapsed ? 'Expand' : 'Collapse';
     btn.setAttribute('aria-label', btn.title);
+    btn.setAttribute('aria-expanded', String(!collapsed));
     save('card', collapsed ? 'collapsed' : 'open');
     this._fitLibs();
   }
