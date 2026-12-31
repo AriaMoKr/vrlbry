@@ -21,9 +21,9 @@ It needs a JDK 17 or later and Node, no Gradle. `<books>` is one of two things:
 - a list of chosen books, as `books.txt` is: on each line a ZIM file, by its path or its address on
   Kiwix's mirror, and the Project Gutenberg numbers of the books to take from it. Of a file on the
   mirror only its list and those books are read, so a book can come out of a file of many GB. The first
-  build takes a while (some four minutes for a list of 10,000 books, more when the mirror is slow); what
-  was read is kept in `build/read`, so one that was cut off goes on from there, and the next needs little
-  of the network.
+  build takes a while: `books.txt` is some 900 small reads, 38 MB in all, which took 25 minutes on a day
+  when the mirror was slow. What was read is kept in `build/read`, so a build that was cut off goes on
+  from there, and the next one takes less than a minute.
 
 Without books the last build's page is used again with `web/` as it is now, which is quicker while
 working on the app's own part. `--debug` lets Chrome's DevTools look into the page over adb

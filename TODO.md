@@ -419,8 +419,8 @@
     view is the readable way for now.
 - **The app for the RG353V** (requested 2026-12-31; `android/`, its README). The site with some
   books pre-rendered into it, on a handheld with a WebView of 2020 (Chrome 83). On the device
-  (2026-12-31): the library ready 9 s after it is started, 48 to 60 frames a second, a book's text
-  open 3 s after A, about 130 MB. Open:
+  (2026-12-31): the library ready 7 to 10 s after it is started, 48 to 60 frames a second, a book's
+  text open 3 s after A, about 140 MB. Open:
   - The buttons and sticks were tried with faked presses only, the right stick not at all.
   - Books come with a build. ZIM files copied to the handheld's card could be opened there, as in a
     browser ("Open ZIM files…"): the shell would have to answer the WebView's file chooser.
