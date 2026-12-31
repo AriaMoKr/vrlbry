@@ -1242,8 +1242,9 @@ public/
   Prefer `MeshLambertMaterial`/`MeshBasicMaterial`/`MeshStandardMaterial` sparingly.
 - A *book descriptor* is the §4 book object plus `libId` (the client adds `book.libId`).
 - Persisted settings (via `util/storage.js`): `settings` = `{ sort, fontScale, theme, snapTurn,
-  smoothMove, sound, handedness }`, reading position `pos:<libId>:<bookId>` = `{ c, b, t }`
-  (anchor + timestamp), `recent` = array of `{ libId, id, t }` (max 20).
+  smoothMove, sound, handedness }`, reading position `pos:<libId>:<bookId>` =
+  `{ c, b, w?, t, label }` (the reader's place, §5.8: a block and, from the text view, the word w
+  on its line; when; the page's label), `recent` = array of `{ libId, id, t }` (max 20).
 
 ### 5.2 Reader (`reader/layout.js`, `reader/reader.js`)
 
@@ -2092,9 +2093,11 @@ the view says as a book comes out, opens and closes (`bookInHand`, `openOnRead`,
   px at 375 × 812), and wherever the view puts the reader back (a size, Back, a turned phone,
   opened again) it is at their line, not at the block's top. The 3D book's place stays the block:
   `jumpTo` takes it to the block's page.
-  - Opening: the view opens at `anchorOf` the page shown, or at its own last place while the 3D
-    book still shows it; a frame on, once drawn, it is put there again unless the reader has
-    scrolled.
+  - Opening: the view opens at the reader's place (`interaction.placeRead`), or at its own last one
+    while the 3D book still shows it; a frame on, once drawn, it is put there again unless the
+    reader has scrolled. The reader's place is the line the view had at its top when last scrolled,
+    or the block the book was opened at (the saved position, a search's hit), while the pages shown
+    hold that block; once the book is turned, `anchorOf` the page read.
   - A turn, jump, link, Back or contents entry in the 3D book: the view shows that part and
     scrolls to the block (`follow`, called from `_afterTurn`). A place aimed at (`aim`: a link's
     or an entry's block, a part's start) wins over the spread's left page, which may end the
@@ -2119,7 +2122,10 @@ the view says as a book comes out, opens and closes (`bookInHand`, `openOnRead`,
     - Asked for again while the book is on its way there (a slow device takes a while), it goes on to
       the place asked for last, and every call ends there (`_placing`, `_place`): a link, Back or a
       size pressed meanwhile waits for the book, where it would find it busy and do nothing.
-    - So the page label, the saved position and the trail follow the text view.
+    - So the page label, the saved position and the trail follow the text view. The saved position
+      is its line (w), written each time the scrolling rests, though the 3D book may stay where it
+      is: a page is several screens of text on a phone, and a book opened again after a reload
+      would otherwise begin at the page's first block.
     - The view's own scrolls are not the reader's: near a part's end, the block aimed at cannot
       reach the top.
   - Closing leaves the 3D book at that place.
@@ -2144,7 +2150,8 @@ the view says as a book comes out, opens and closes (`bookInHand`, `openOnRead`,
   (interaction.js's trail itself, with common's shell, a stand-in reader and 3D turn: Back, the
   browser's Back, another font size, the view closed), the reader's line in a tall block (a
   block's words, the first in sight; over a layout of it, A+ and A−, and a link then ↩ Back and
-  the browser's Back, each bringing the same word's line back to the top), and the themes'
+  the browser's Back, each bringing the same word's line back to the top; saved, and the book
+  opened at it another day), and the themes'
   colours and color-schemes in common's `TEXT_VIEW_CSS` (style.css sets none of them).
 
 ### 5.9 TV remote (`ui/remote.js`, `back-step.js`)

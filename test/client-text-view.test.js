@@ -197,6 +197,7 @@ async function tallBlockView() {
     anchorOf: (ref) => ({ c: ref.c, b: ref.p }),
     blocksOn: (ref) => ({ first: ref.p, last: ref.p }),
     refForAnchor: async (at) => ({ c: at.c, p: at.b }),
+    labelOf: (ref) => `${ref.p + 1} / 9`,
     setFontScale(s) { reader.fontScale = s; },
   };
   const I = Object.assign(Object.create(Interaction.prototype), {
@@ -210,8 +211,14 @@ async function tallBlockView() {
     I._cur = { spread: side === 'right' ? { left: { c: ref.c, p: ref.p - 1 }, right: ref } : { left: ref, right: { c: ref.c, p: ref.p + 1 } } };
     I.textView.follow();
   };
-  I._jump = turn;
-  I._jumpInPlace = (ref) => turn(ref);
+  I._jump = (ref, side) => {
+    I._readAt = null; // turned to other pages
+    return turn(ref, side);
+  };
+  I._jumpInPlace = async (ref) => {
+    await turn(ref);
+    I._savePlace(); // _afterTurn's
+  };
   // Each block's box and each word's line, in the text's own coordinates, at the size now.
   const layout = () => {
     const s = I.settings.fontScale;
@@ -338,6 +345,48 @@ describe('the text view: the reader\'s line', () => {
   });
 });
 
+describe('the text view: the place kept for the next time', () => {
+  it('is the reader\'s line, and the view opens at it again, until the book is turned', async () => {
+    const stored = new Map();
+    globalThis.localStorage = { getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, v), removeItem: (k) => stored.delete(k) };
+    try {
+      const saved = () => {
+        const { t, ...pos } = JSON.parse(stored.get('vrlbry:pos:lib:book'));
+        assert.ok(t > 0);
+        return pos;
+      };
+      const { I, view, lineAt } = await tallBlockView();
+      // The reader's scrolling rests 600 px into block 5, which the pages shown (blocks 4 and 5) hold.
+      view.el.scrollTop = lineAt(5, 25) + 10 - 50;
+      view._read();
+      await view._sync();
+      assert.deepEqual(I._cur.spread.left, { c: 1, p: 4 }, 'the 3D book stays');
+      assert.deepEqual(saved(), { c: 1, b: 5, w: 300, label: '6 / 9' }, 'the line, not the page\'s first block (4)');
+      // On to another page's block: the 3D book goes there, the line kept all the same.
+      view.el.scrollTop = lineAt(8, 0) - 50 + 30;
+      view._read();
+      await view._sync();
+      assert.deepEqual(I._cur.spread.left, { c: 1, p: 8 });
+      const place = saved();
+      assert.deepEqual([place.c, place.b, place.w > 0], [1, 8, true]);
+
+      // Another day: the book opened at that place (read), and the view with it.
+      const next = await tallBlockView();
+      Object.assign(next.view, { _open: false, _home: () => ({ focus() {} }), onOpen() {}, presenting: () => false });
+      next.I._readAt = { c: place.c, b: place.b, w: place.w };
+      next.I._cur = { spread: { left: { c: 1, p: 7 }, right: { c: 1, p: 8 } } }; // on the right page
+      await next.view.open();
+      assert.deepEqual(next.view._at, { c: 1, b: 8, w: place.w });
+      assert.ok(Math.abs(next.wordTop(8, place.w) - 50) <= 1, 'the same line at the top');
+      // The book turned: the place is the pages' own again.
+      await next.I._jump({ c: 1, p: 2 });
+      assert.deepEqual(next.I.placeRead(), { c: 1, b: 2 });
+    } finally {
+      delete globalThis.localStorage;
+    }
+  });
+});
+
 describe('the text view: ↩ Back', () => {
   it('leaves the focus on the view\'s home, not the page, once Back takes the trail\'s last step', () => {
     const doc = { activeElement: null };
@@ -383,6 +432,7 @@ describe('the text view: ↩ Back', () => {
       anchorOf: (ref) => ({ c: ref.c, b: ref.p * 10 }),
       blocksOn: (ref) => ({ first: ref.p * 10, last: ref.p * 10 + 9 }),
       refForAnchor: async (at) => ({ c: at.c, p: Math.floor(at.b / 10) }),
+      labelOf: (ref) => `${ref.p + 1}`,
     };
     const I = Object.assign(Object.create(Interaction.prototype), {
       state: 'read', _turnBusy: false, _following: false, _trail: [], _trailBase: 0, backHistory: null,

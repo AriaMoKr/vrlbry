@@ -1512,6 +1512,7 @@ export class Interaction {
     const b3 = this.book3d;
     const reader = new BookReader({ libId: book.libId, book, fontScale: this.settings.fontScale, theme: this.settings.theme });
     this.reader = reader;
+    this._readAt = null;
     this.toolbar.set('label', { text: 'Opening…' });
     // Preparing a book can take a while (a big one from a ZIM file opened on a Quest took half a
     // minute), so meanwhile the inspect panel says so, counting the seconds, and its Put back
@@ -1529,6 +1530,7 @@ export class Interaction {
         await reader.load({ onProgress: (f) => { opening.f = f; } });
         if (page) return page;
         const pos = at ?? (!fromStart && load(`pos:${book.libId}:${book.id}`, null));
+        if (pos && !pos.f) this._readAt = { c: pos.c, b: pos.b ?? 0, ...(pos.w ? { w: pos.w } : {}) };
         return pos ? this._refFor(reader, pos) : reader.firstRef();
       })()]);
     } catch (err) {
@@ -2001,6 +2003,7 @@ export class Interaction {
       this._prev = dir > 0 ? old : null;
       this._next = dir > 0 ? null : old;
       await this.book3d.turn(dir, { left: target.left, right: target.right });
+      this._readAt = null;
       this._afterTurn();
       perf.event('turn', { t: t0, ms: performance.now() - t0, prepared });
     } finally {
@@ -2029,6 +2032,7 @@ export class Interaction {
       this._cur = shown;
       audio.pageTurn();
       await this.book3d.turn(dir, { left: shown.left, right: shown.right });
+      this._readAt = null;
       this._afterTurn();
     } finally {
       this._turnBusy = false;
@@ -2257,17 +2261,37 @@ export class Interaction {
     return currentRef(this._cur?.spread);
   }
 
+  /**
+   * The reader's place in the open book, { c, b, w? }: the line the text view had at its top when it was
+   * last scrolled (w: SPEC §5.8), or the block the book was opened at, while the pages shown hold it
+   * (_readAt, forgotten once the book is turned); else the first block of the page read.
+   */
+  placeRead() {
+    return this._readAt && this._showsBlock(this._readAt) ? this._readAt : this.reader.anchorOf(this._currentRef());
+  }
+
+  /** What the pages shown are called: the last one's number. */
+  _pageLabel() {
+    const { right } = this._cur.spread;
+    return this.reader.labelOf(isPage(right) ? right : this._currentRef());
+  }
+
+  /** Keeps the reader's place, for the next time the book is opened. */
+  _savePlace() {
+    const book = this.book;
+    save(`pos:${book.libId}:${book.id}`, { ...this.placeRead(), t: Date.now(), label: this._pageLabel() });
+  }
+
   /** After the shown spread changed: toolbar, saved position, recent list, neighbours. */
   _afterTurn() {
     const r = this.reader;
     const ref = this._currentRef();
     if (!r || !ref) return;
-    const label = r.labelOf(isPage(this._cur.spread.right) ? this._cur.spread.right : ref);
-    this.toolbar.set('label', { text: label });
+    this.toolbar.set('label', { text: this._pageLabel() });
     this.toolbar.set('slider', { value: r.progressOf(ref) });
     this.toolbar.set('prev', { disabled: this._cur.spread.left === 'ex' });
+    this._savePlace();
     const book = this.book;
-    save(`pos:${book.libId}:${book.id}`, { ...r.anchorOf(ref), t: Date.now(), label });
     const recent = load('recent', []).filter((e) => !(e.libId === book.libId && e.id === book.id));
     recent.unshift({ libId: book.libId, id: book.id, t: Date.now() });
     save('recent', recent.slice(0, 20));
@@ -2310,16 +2334,22 @@ export class Interaction {
   /**
    * Opens the book at a block anchor { c, b } (the text view's place, whose line w is the view's
    * own, a part's start), unless the spread shown holds that block already; inPlace: without a
-   * turn (the text view covers the book). Whether it moved. In place it may be asked for again
-   * before the book is there (a slow device takes a while): it then goes on to the place asked for
-   * last, and every call ends there, so a link, Back or a size that waits for one isn't passed over.
+   * turn (the text view covers the book), the reader's place from then on (placeRead). Whether it
+   * moved. In place it may be asked for again before the book is there (a slow device takes a
+   * while): it then goes on to the place asked for last, and every call ends there, so a link, Back
+   * or a size that waits for one isn't passed over.
    */
   async jumpToAnchor(anchor, { inPlace = false } = {}) {
+    if (inPlace && this.state === 'read') this._readAt = anchor;
     if (inPlace && this._placing) {
       this._placeNext = anchor;
       return this._placing;
     }
-    if (this.state !== 'read' || this._turnBusy || this._showsBlock(anchor)) return false;
+    if (this.state !== 'read' || this._turnBusy) return false;
+    if (this._showsBlock(anchor)) {
+      if (inPlace) this._savePlace(); // the page stays, the line is another
+      return false;
+    }
     if (!inPlace) {
       await this._jump(await this.reader.refForAnchor(anchor));
       return true;

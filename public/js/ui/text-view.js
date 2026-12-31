@@ -396,7 +396,7 @@ export class TextView extends Shell {
   /** A book has opened: its title said politely; the view opened when the visitor keeps it on. */
   bookOpened() {
     const I = this.I;
-    const part = this._partTitle(I.reader?.anchorOf(I._currentRef()).c ?? 0);
+    const part = this._partTitle(this.placeShown()?.c ?? 0);
     const title = part ?? I.book?.title ?? 'The book';
     const wanted = (!!I.settings.textView || this._onRead) && !I.controls.presenting;
     this._onRead = false;
@@ -492,8 +492,7 @@ export class TextView extends Shell {
   }
 
   placeShown() {
-    const I = this.I;
-    return I.reader ? I.reader.anchorOf(I._currentRef()) : null;
+    return this.I.reader ? this.I.placeRead() : null;
   }
 
   /** @param {Place} place */
