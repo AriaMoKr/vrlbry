@@ -22,8 +22,8 @@ If you must deviate, keep the deviation minimal and report it.
   Do not add other runtime dependencies. Node built-ins only otherwise.
 - **Client** is plain ES modules served from `public/`. Three.js is loaded through an import map:
   `"three": "/vendor/three/build/three.module.js"`, `"three/addons/": "/vendor/three/examples/jsm/"`.
-  The app must work fully **offline** (no CDN fetches required; optional CDN fetches such as
-  controller GLB models must degrade gracefully).
+  The app must work fully **offline**: nothing is fetched from a CDN (the controllers' GLB models
+  ship with the site, §5.4), and what it reads from other hosts is optional and degrades gracefully.
 - **Tests:** `npm test` = `node --test "test/*.test.js"` (built-in `node:test` + `node:assert/strict`). Test files are
   `test/*.test.js`. Tests that need the real ZIM in the repo root must `skip` when it is absent.
 - **Style:** small focused modules, JSDoc on exported functions, 2-space indent, single quotes,
@@ -1488,7 +1488,7 @@ export class Controls extends EventTarget {
 ```
 - **XR:** controllers via `renderer.xr.getController(i)`/`getControllerGrip(i)`; visible ray line +
   cursor dot (cursor placed by interaction at hit distance via `pointer.setHitDistance(d)` if you
-  add it); controller models via `XRControllerModelFactory` (CDN profile assets; on failure show a
+  add it); controller models via `XRControllerModelFactory` (the site's own; on failure show a
   simple procedural controller); hands via `XRHandModelFactory` with the procedural `'spheres'` or
   `'boxes'` profile (offline-safe). The ray stops where it meets something: a panel, a book, a
   bookcase (`shelves.raycast`: bookcases are solid except for their open front, so a ray reaches
@@ -1496,6 +1496,13 @@ export class Controls extends EventTarget {
   bookcase; this applies in every state, while books are pickable only when browsing), or the
   room (`world.raycastSolid` → `room.raycast`: the wall, the dome or ceiling, the floor, and the
   furniture as upright cylinders from its walking circles with heights).
+  The controllers' models are the site's own (`public/controllers/`, since 2026-12-31): three reads
+  them from `cdn.jsdelivr.net` by default, which so learnt of every visit in VR. They are Quest 3's
+  (`meta-quest-touch-plus`, which its newer controllers' `-v2` falls back to) and Quest 2's
+  (`oculus-touch-v3`) from `@webxr-input-profiles/assets` 1.0.20, as published (MIT: `LICENSE.md`
+  beside them), each a `profile.json`, `left.glb` and `right.glb`, and a `profilesList.json` naming
+  the two: 1.8 MB, of which a Quest 3 loads 0.4. Another controller keeps the simple one. The npm
+  package (100 MB) is no dependency, and the RG353V's app leaves the folder out.
   Locomotion when enabled, as the visitor chose (`setNav`; nav.js, common's: the Hallway's `hallway.nav`
   = `{ move: 'smooth' | 'teleport', turn: 'snap' | 'smooth' }`): **right stick forward → teleport
   arc** (release to teleport onto `world.teleportTargets`, validated by `world.isWalkable`; the

@@ -32,7 +32,7 @@ page() {
   if [ -n "$BOOKS" ]; then
     if [ -d "$BOOKS" ]; then (cd .. && node tools/build-pages.mjs --out android/build/site --zims "$BOOKS")
     else (cd .. && node tools/build-pages.mjs --out android/build/site) && node books.mjs "$BOOKS" build/site; fi
-    node pack.mjs build/site build/page --leave vendor/iwer --leave social.jpg \
+    node pack.mjs build/site build/page --leave vendor/iwer --leave social.jpg --leave controllers \
       --worker js/world/atlas-worker.js --worker js/local/worker.js \
       --head '<link rel="stylesheet" href="handheld.css">' --body '<script type="module" src="handheld.js"></script>'
   fi

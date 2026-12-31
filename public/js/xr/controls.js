@@ -103,7 +103,9 @@ export class Controls extends EventTarget {
     this._keys = new Set();
     this._xr = [];
     this._rayVisible = true;
-    this._modelFactory = new XRControllerModelFactory();
+    // The controllers' models are the site's own (public/controllers/, SPEC §5.4): three's default
+    // address is cdn.jsdelivr.net, which so learnt of every visit in VR.
+    this._modelFactory = new XRControllerModelFactory().setPath(new URL('../../controllers', import.meta.url).href);
     this._handFactory = new XRHandModelFactory();
     for (let i = 0; i < 2; i++) this._setupXR(i);
 

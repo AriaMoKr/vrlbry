@@ -261,4 +261,6 @@ modules and [TODO.md](TODO.md) lists open work.
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). The VR controllers' models in `public/controllers/` are from
+[`@webxr-input-profiles/assets`](https://github.com/immersive-web/webxr-input-profiles), MIT too
+([their licence](public/controllers/LICENSE.md)).
