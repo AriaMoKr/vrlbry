@@ -417,9 +417,9 @@
     after it is for that session too.
   - A key held was a new press at each of its repeats, as Android's WebView passes them on: OK held
     a second changed a tick 13 times, and took a book out and opened it. Now it is one press, with
-    common v0.8.3 → v0.8.5 (requested 2026-12-31; done the same day in a browser, SPEC §5.9; for
-    that session to check on the TV). In the text view, though, ↓ held scrolls 6 screens a second
-    where it was 1.7, and ← → held still turn page after page: both common's shell.
+    common v0.8.3 → v0.8.6 (requested 2026-12-31; done the same day in a browser, SPEC §5.9; for
+    that session to check on the TV; v0.8.6 since with v0.8.5 ↓ held in the text view scrolled 6
+    screens a second, now 1.5). There ← → held still turn page after page (common's shell).
   - Reading in 3D the spread is small on a TV (the reading pose of a desktop screen); the text
     view is the readable way for now.
 - **The app for the RG353V** (requested 2026-12-31; `android/`, its README). The site with some

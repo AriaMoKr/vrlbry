@@ -1547,7 +1547,7 @@ export class Controls extends EventTarget {
 
 ### 5.5 Panels (AriaMoKr/common's `panel.js`)
 
-The 3D panels are common's (`../vendor/common/panel.js`, v0.8.5; its README, "panel.js", has
+The 3D panels are common's (`../vendor/common/panel.js`, v0.8.6; its README, "panel.js", has
 the whole interface), shared with the Hallway's other sites. What interaction.js uses:
 
 ```js
@@ -2036,7 +2036,7 @@ readers, the keyboard, zoom and phones. The module is shared with the sites made
 overlay's `announce`).
 
 The view itself, its toolbar, keys, place and CSS, is AriaMoKr/common's `TextView`
-(`../vendor/common/text-view.js`, v0.8.5; its README, "text-view.js"), which outside's and
+(`../vendor/common/text-view.js`, v0.8.6; its README, "text-view.js"), which outside's and
 music's views extend too. `ui/text-view.js` keeps the pure part (`renderBlocks`, `topBlock`,
 `runsText` and the rest), and its `TextView` extends common's with the library's book, all through
 the interaction: a part is a chunk (`renderPart`: `getChunk`, then `renderBlocks`), a place is a
@@ -2178,7 +2178,7 @@ the view says as a book comes out, opens and closes (`bookInHand`, `openOnRead`,
 
 In the Hallway's Android TV app (AriaMoKr/HallwayApp: a full-screen WebView whose user agent ends
 with ` HallwayTV/<version>`), the library is walked and read with the TV's remote: the arrows, OK,
-Back and Menu. AriaMoKr/common's `tv.js` (v0.8.5; its README, "The TV app") does the remote's
+Back and Menu. AriaMoKr/common's `tv.js` (v0.8.6; its README, "The TV app") does the remote's
 part every site shares; this section is the library's. `?tv=emulate` shows the TV's page in any
 browser (common's `tvMode`), where `hallwayTV.menu()` and `hallwayTV.back()` stand in for Menu
 and Back. The remote's parts live in the files music shares (interaction.js, ui/overlay.js,
@@ -2473,8 +2473,10 @@ ui/text-view.js, ui/remote.js); main.js only wires them.
   - As before: ↑ 1 s walks 2 m, ← 1 s turns 104°, ↓ 1 s passes 7 of the help's controls or 13 rows
     of the contents under the dot, → goes through the theme's choices, and → 3 s in the text view
     turns 6 or 7 times.
-  - ↓ held in the text view goes faster than before, 6 screens a second for 1.7: a marked repeat
-    scrolls 40 % at once, where each used to start the smooth scroll again (common's `scrollStep`).
+  - ↑ ↓ held in the text view went faster than before, 6 screens a second for 1.7: a marked repeat
+    scrolled 40 % at once. Since common v0.8.6 (the same day) each starts the smooth scroll again
+    (`scrollStep`): 1.5 screens a second. With less motion, where a step is a jump, one comes every
+    0.4 s: 0.7 screens a second (6 with v0.8.5). A press is as before, 168 px.
   - Two gamepads listed, neither with the standard mapping, the idle one first: the other walks
     (before: nothing did). One with the standard mapping walks and opens a book as before.
   - The page packed for the RG353V (`android/`), by its buttons: the search, a book, its text,
