@@ -2116,6 +2116,9 @@ the view says as a book comes out, opens and closes (`bookInHand`, `openOnRead`,
     just below the toolbar, else its block's top (`placeTop`).
     - The 3D book goes there in place, without a turn (`jumpToAnchor(anchor, { inPlace: true })`),
       unless the spread shown holds that block already (`_showsBlock`, `reader.blocksOn`).
+    - Asked for again while the book is on its way there (a slow device takes a while), it goes on to
+      the place asked for last, and every call ends there (`_placing`, `_place`): a link, Back or a
+      size pressed meanwhile waits for the book, where it would find it busy and do nothing.
     - So the page label, the saved position and the trail follow the text view.
     - The view's own scrolls are not the reader's: near a part's end, the block aimed at cannot
       reach the top.

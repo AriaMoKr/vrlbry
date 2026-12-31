@@ -2310,12 +2310,35 @@ export class Interaction {
   /**
    * Opens the book at a block anchor { c, b } (the text view's place, whose line w is the view's
    * own, a part's start), unless the spread shown holds that block already; inPlace: without a
-   * turn (the text view covers the book). Whether it moved.
+   * turn (the text view covers the book). Whether it moved. In place it may be asked for again
+   * before the book is there (a slow device takes a while): it then goes on to the place asked for
+   * last, and every call ends there, so a link, Back or a size that waits for one isn't passed over.
    */
   async jumpToAnchor(anchor, { inPlace = false } = {}) {
+    if (inPlace && this._placing) {
+      this._placeNext = anchor;
+      return this._placing;
+    }
     if (this.state !== 'read' || this._turnBusy || this._showsBlock(anchor)) return false;
-    const ref = await this.reader.refForAnchor(anchor);
-    await (inPlace ? this._jumpInPlace(ref) : this._jump(ref));
+    if (!inPlace) {
+      await this._jump(await this.reader.refForAnchor(anchor));
+      return true;
+    }
+    this._placing = this._place(anchor);
+    try {
+      return await this._placing;
+    } finally {
+      this._placing = null;
+    }
+  }
+
+  /** jumpToAnchor's in place: to an anchor, then to the one asked for last meanwhile. */
+  async _place(anchor) {
+    for (let next = anchor; next; next = this._placeNext) {
+      this._placeNext = null;
+      if (next !== anchor && (this.state !== 'read' || this._showsBlock(next))) return true;
+      await this._jumpInPlace(await this.reader.refForAnchor(next));
+    }
     return true;
   }
 

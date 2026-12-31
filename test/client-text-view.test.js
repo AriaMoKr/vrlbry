@@ -440,6 +440,48 @@ describe('the text view: ↩ Back', () => {
     await I.goBack();
     assert.deepEqual(jumps.at(-1), { ref: { c: 1, p: 0 }, side: 'left' });
   });
+
+  it('follows a link pressed while the 3D book is still on its way to where the reader scrolled', async () => {
+    const { Interaction } = await import('../public/js/interaction.js');
+    const reader = { refForAnchor: async (at) => ({ c: at.c, p: Math.floor(at.b / 10) }), blocksOn: (ref) => ({ first: ref.p * 10, last: ref.p * 10 + 9 }) };
+    const I = Object.assign(Object.create(Interaction.prototype), {
+      state: 'read', _turnBusy: false, _cur: { spread: { left: { c: 1, p: 0 }, right: { c: 1, p: 1 } } }, reader,
+    });
+    const drawn = [];
+    let release = [];
+    I._jumpInPlace = async (ref) => { // a slow device's: under way until let go
+      I._turnBusy = true;
+      drawn.push(ref.p);
+      await new Promise((r) => release.push(r));
+      I._cur = { spread: { left: ref, right: { c: ref.c, p: ref.p + 1 } } };
+      I._turnBusy = false;
+    };
+    const step = async () => { await new Promise((r) => setImmediate(r)); release.splice(0).forEach((r) => r()); await new Promise((r) => setImmediate(r)); };
+    const done = [];
+    const ask = (b) => I.jumpToAnchor({ c: 1, b }, { inPlace: true }).then((moved) => done.push([b, moved, I._turnBusy, I._cur.spread.left.p]));
+    // The reader's scrolling rested at block 40, then at 60 and at 85, where they press a link.
+    ask(40);
+    await new Promise((r) => setImmediate(r));
+    ask(60);
+    ask(85);
+    assert.deepEqual(done, [], 'all of them wait for the book');
+    await step();
+    await step();
+    assert.deepEqual(drawn, [4, 8], 'on to the last place asked for, the one between left out');
+    assert.deepEqual(done.sort((a, b) => a[0] - b[0]), [[40, true, false, 8], [60, true, false, 8], [85, true, false, 8]], 'each ends with the book there, and free');
+    assert.equal(I._placing, null);
+    // Asked for again on the way to the same place: once is enough.
+    drawn.length = done.length = 0;
+    ask(13);
+    await new Promise((r) => setImmediate(r));
+    ask(15);
+    await step();
+    await step();
+    assert.deepEqual([drawn, done.length], [[1], 2]);
+    // While a page turns (its turn, not a place's), as before: passed over, so a held key's turns don't pile up.
+    I._turnBusy = true;
+    assert.equal(await I.jumpToAnchor({ c: 1, b: 99 }, { inPlace: true }), false);
+  });
 });
 
 describe('the text view: its themes', () => {
