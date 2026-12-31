@@ -1515,8 +1515,10 @@ export class Controls extends EventTarget {
   **Gamepad** (`xr/gamepad.js`, W3C standard mapping, desktop and phone only; not polled in XR; its
   dead zone, stick scaling, held buttons and pad choice are AriaMoKr/common's `gamepad.js`, as in
   the Hallway and outside, its `readPad` with each button's presses and releases vrlbry's own):
-  the first connected pad becomes active when used and inactive when the mouse moves, and emits
-  `gamepad { active }`, which the overlay uses for its hint and help. While it is active, a
+  the pad becomes active when used and inactive when the mouse moves, and emits
+  `gamepad { active }`, which the overlay uses for its hint and help. Of several connected it is
+  the one in use, one with the standard mapping before one without (common's `firstPad`; a device
+  can list a pad nobody holds, as the RG353V does its touchscreen). While it is active, a
   pointer `gamepad` through the screen centre (crosshair `.pad-crosshair`) replaces the mouse
   pointer. The left stick walks (2 m/s; clicking it runs), and the right stick looks (2.4 / 1.6
   rad/s, radial dead zone 0.18). Buttons send the existing events, so `interaction.js` is
@@ -1531,7 +1533,7 @@ export class Controls extends EventTarget {
 
 ### 5.5 Panels (AriaMoKr/common's `panel.js`)
 
-The 3D panels are common's (`../vendor/common/panel.js`, v0.8.3; its README, "panel.js", has
+The 3D panels are common's (`../vendor/common/panel.js`, v0.8.5; its README, "panel.js", has
 the whole interface), shared with the Hallway's other sites. What interaction.js uses:
 
 ```js
@@ -2016,7 +2018,7 @@ readers, the keyboard, zoom and phones. The module is shared with the sites made
 overlay's `announce`).
 
 The view itself, its toolbar, keys, place and CSS, is AriaMoKr/common's `TextView`
-(`../vendor/common/text-view.js`, v0.8.3; its README, "text-view.js"), which outside's and
+(`../vendor/common/text-view.js`, v0.8.5; its README, "text-view.js"), which outside's and
 music's views extend too. `ui/text-view.js` keeps the pure part (`renderBlocks`, `topBlock`,
 `runsText` and the rest), and its `TextView` extends common's with the library's book, all through
 the interaction: a part is a chunk (`renderPart`: `getChunk`, then `renderBlocks`), a place is a
@@ -2158,7 +2160,7 @@ the view says as a book comes out, opens and closes (`bookInHand`, `openOnRead`,
 
 In the Hallway's Android TV app (AriaMoKr/HallwayApp: a full-screen WebView whose user agent ends
 with ` HallwayTV/<version>`), the library is walked and read with the TV's remote: the arrows, OK,
-Back and Menu. AriaMoKr/common's `tv.js` (v0.6.1; its README, "The TV app") does the remote's
+Back and Menu. AriaMoKr/common's `tv.js` (v0.8.5; its README, "The TV app") does the remote's
 part every site shares; this section is the library's. `?tv=emulate` shows the TV's page in any
 browser (common's `tvMode`), where `hallwayTV.menu()` and `hallwayTV.back()` stand in for Menu
 and Back. The remote's parts live in the files music shares (interaction.js, ui/overlay.js,
@@ -2174,6 +2176,13 @@ ui/text-view.js, ui/remote.js); main.js only wires them.
   in the text view, and while reading unless the contents are open: `controls.aimShown`). A book
   in hand is read; an open one turns a page (the middle of a spread is its gutter), unless its
   contents are open, whose entry at the dot it opens.
+- **A key held is one press** (common v0.8.5). Android repeats a held key, and its WebView passes
+  each repeat on as a new press, `KeyboardEvent.repeat` false; common's `Remote` marks them before
+  any other listener. So OK held takes a book off the shelf and no more, presses a button or ticks
+  a box once, brings up a text box's keyboard without the box's own Enter, and goes to a link
+  without following it, and ← → held turn one page of the 3D book. What is to go on goes on:
+  walking and turning, ↑ ↓ from control to control, down a list and through the text view, and
+  ← → in the text view, which turn page after page (common's shell).
 - **Lists on the stand.** ↑ ↓ scroll the list the dot is on (`interaction.scrollUnderDot`, through
   `controls.scrollKey`), when it has more rows than it shows (`panel.scrolls`) and is within
   `TV_REACH` (2.2 m) while walking, or is the contents of the book being read (on a TV they lie
@@ -2434,5 +2443,23 @@ ui/text-view.js, ui/remote.js); main.js only wires them.
   - axe in the dialog, on the card with the new library open and in Trekkerswee's text view, at
     1280×800 and on a TV (`?tv=emulate`: the remote's ↓ and OK from the search to the book, the
     card's Read): nothing.
+
+  And again (2026-12-31), keys held as Android's WebView passes them on (CDP: a press, after 0.4 s
+  one more every 50 ms without `repeat`, one keyup), on the built site with 12 novels at 960×540,
+  with common v0.8.5 and, before it, v0.8.3:
+  - OK held 1 s: the Controls help opens (before: its × then closed it), a tick of the help changes
+    once (before: 13 times), the search's box gets its keyboard (before: its first result came out
+    as well), a link of the text view has the focus (before: it was followed). OK 1.4 s on a book on
+    its shelf: in hand (before: read at once). OK or → 3 s in the open 3D book: one turn (before: 6
+    or 7).
+  - As before: ↑ 1 s walks 2 m, ← 1 s turns 104°, ↓ 1 s passes 7 of the help's controls or 13 rows
+    of the contents under the dot, → goes through the theme's choices, and → 3 s in the text view
+    turns 6 or 7 times.
+  - ↓ held in the text view goes faster than before, 6 screens a second for 1.7: a marked repeat
+    scrolls 40 % at once, where each used to start the smooth scroll again (common's `scrollStep`).
+  - Two gamepads listed, neither with the standard mapping, the idle one first: the other walks
+    (before: nothing did). One with the standard mapping walks and opens a book as before.
+  - The page packed for the RG353V (`android/`), by its buttons: the search, a book, its text,
+    contents and links, step for step as before.
 
   The TV itself is another session's (TODO).
