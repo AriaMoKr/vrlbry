@@ -1,0 +1,11 @@
+# Twelve books to begin with on the handheld: well known, most of them short, and all from one of
+# Kiwix's files (English literature, 13 GB, of which only these are read). For another book put its
+# Project Gutenberg number here; a line for another file makes another library in the app.
+#
+#   11 Alice's Adventures in Wonderland     84 Frankenstein
+#   16 Peter Pan                           120 Treasure Island
+#   35 The Time Machine                    236 The Jungle Book
+#   36 The War of the Worlds              1342 Pride and Prejudice
+#   43 Dr. Jekyll and Mr. Hyde            1661 The Adventures of Sherlock Holmes
+#   46 A Christmas Carol                  2852 The Hound of the Baskervilles
+https://mirror.download.kiwix.org/zim/books/gutenberg_en_lcc-pr_2026-11a.zim 11 16 35 36 43 46 84 120 236 1342 1661 2852

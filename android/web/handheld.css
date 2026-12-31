@@ -1,0 +1,38 @@
+/* The page on the RG353V's 640 × 480 screen (android/README.md), over the TV's (css/style.css,
+   html.tv): the view is the room's alone, and the card, the search and a book's buttons are one menu
+   over it, there while the focus is in it (Start). The text is a page of its own, larger, its toolbar
+   away until asked for (Start: html.hh-bar). */
+* { backdrop-filter: none !important; } /* slow here */
+main > div + div > * { pointer-events: auto; } /* style.css's :where(#overlay) > *, as weak as that is */
+html.tv { --tv-edge-x: 10px; --tv-edge-y: 10px; }
+
+/* The menu: the search at the top, the card under it, the buttons at the foot, over a dimmed room. */
+#overlay::before { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(10, 7, 4, .72); opacity: 0; pointer-events: none; }
+#overlay:focus-within:not(.ov-bookout)::before { opacity: 1; }
+html.tv .ov-search { left: 10px; right: 10px; top: 10px; width: auto; }
+html.tv .ov-card { left: 10px; right: 10px; top: 66px; width: auto; max-height: 352px; }
+html.tv .ov-card.collapsed { width: auto; }
+html.tv .ov-results { max-height: 340px; }
+#overlay:not(:focus-within) .ov-card, #overlay:not(:focus-within) .ov-search, #overlay:not(:focus-within) .ov-bottom { opacity: 0; pointer-events: none; }
+html.tv .ov-bottom, html.tv #overlay.ov-reading .ov-bottom { bottom: 10px; }
+html.tv #overlay.ov-reading .ov-bottom { opacity: 0; }
+html.tv #overlay.ov-reading:focus-within .ov-bottom { opacity: 1; }
+html.tv #overlay.ov-reading:not(:focus-within) .ov-help-btn { opacity: 0; }
+
+html.tv .ov-open-hint { display: none; } /* "No ZIM file yet?": the app has its own books */
+
+/* The hint: said when it changes, then out of the way. */
+html.tv .ov-hint, html.tv #overlay.ov-reading .ov-hint { top: auto; bottom: 10px; border-radius: 8px; white-space: normal; animation: hh-hint 7s forwards; }
+html.tv #overlay:focus-within .ov-hint { display: none; }
+@keyframes hh-hint { 0% { opacity: 0; } 5% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+html.tv .ov-toasts { bottom: 14px; }
+
+/* Reading. */
+html.tv .tv-bar { display: none; padding: 8px 10px; font-size: 16px; }
+html.tv.hh-bar .tv-bar { display: flex; }
+html.tv .tv-col { padding: 10px 18px 40px; font-size: calc(24px * var(--tv-scale)); line-height: 1.45; }
+html.tv .tv-title.hh-again { margin: 2px 0 20px; font: 16px/1.3 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.tv .tv-toc { width: 100%; max-height: 100vh !important; height: 100vh; border: 0; font-size: 20px; }
+html.tv.hh-bar .tv-toc { height: auto; }
+html.tv .tv-view::-webkit-scrollbar { width: 4px; }
+html.tv .tv-view::-webkit-scrollbar-thumb { background: var(--tv-rule); }

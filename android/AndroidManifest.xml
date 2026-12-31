@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- versionCode and versionName are build.sh's. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.ariamokr.vrlbry">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="30" />
+    <!-- For Kiwix's library, a shared session and the Hallway's picture in the doorway; the books inside need no network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.gamepad" android:required="false" />
+    <queries><package android:name="io.github.ariamokr.hallway" /></queries> <!-- the door's other side -->
+    <application android:label="vrlbry" android:icon="@drawable/icon" android:allowBackup="true" android:hasCode="true">
+        <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
+    </application>
+</manifest>

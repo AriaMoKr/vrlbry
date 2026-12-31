@@ -417,6 +417,16 @@
     after it is for that session too.
   - Reading in 3D the spread is small on a TV (the reading pose of a desktop screen); the text
     view is the readable way for now.
+- **The app for the RG353V** (requested 2026-12-31; `android/`, its README). The site with some
+  books pre-rendered into it, on a handheld with a WebView of 2020 (Chrome 83). On the device
+  (2026-12-31): the library ready 9 s after it is started, 48 to 60 frames a second, a book's text
+  open 3 s after A, about 130 MB. Open:
+  - The buttons and sticks were tried with faked presses only, the right stick not at all.
+  - Books come with a build. ZIM files copied to the handheld's card could be opened there, as in a
+    browser ("Open ZIM files…"): the shell would have to answer the WebView's file chooser.
+  - Quicker: of the start, some 1.5 s are the room's painted textures (wood, planks, the sky). Of the
+    3 s to a book's text, 2.3 are the 3D book's opening, which the text then covers: it could open
+    behind the text instead.
 - **The text view and the 3D panel on common's** (requested 2026-11-01; done the same day; SPEC
   §5.5, §5.8). common v0.6.1 → v0.8.1: `ui/panel.js` went for common's `panel.js`, and the text
   view is common's `TextView` with the library's book in a subclass (`ui/text-view.js`), as

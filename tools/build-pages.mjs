@@ -274,7 +274,7 @@ function changedAt() {
 }
 
 /** Runs fn over items, at most `limit` at a time. */
-async function each(items, limit, fn) {
+export async function each(items, limit, fn) {
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
     while (next < items.length) await fn(items[next++]);
@@ -386,14 +386,15 @@ export async function resolveLinks(blocks, resolve) {
 
 /**
  * Pre-renders the ZIMs of `dir` into `out`: runs the server in this process and saves its answers
- * as the static files api.js asks for in static mode, and every image they refer to.
+ * as the static files api.js asks for in static mode, and every image they refer to. With `library`
+ * (what createApp takes; closed here) that is pre-rendered in place of a folder (android/books.mjs).
  * @returns {Promise<{ libraries: number, books: number, chunks: number, images: number }>}
  */
-export async function prerender(dir, out, { log = console.log } = {}) {
+export async function prerender(dir, out, { log = console.log, library: given = null } = {}) {
   const { Library } = await import('../server/library.js');
   const { createApp } = await import('../server/http.js');
   const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vrlbry-pages-cache-'));
-  const library = await Library.scan(dir, { log: () => {}, warn: log, cacheDir });
+  const library = given ?? await Library.scan(dir, { log: () => {}, warn: log, cacheDir });
   const server = http.createServer(createApp(library, { log }));
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;

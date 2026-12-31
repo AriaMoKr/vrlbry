@@ -247,6 +247,12 @@ URL-encoded; without a name they show your host). Only `http` and `https` addres
 and vrlbry, a Quest visitor leaves VR and presses Enter VR again, since the two are on different
 origins.
 
+## On a handheld
+
+The library also runs as an app on the Anbernic RG353V, a handheld with buttons, two sticks and a
+screen of 640 × 480, with the books you choose packed into it: see
+[android/README.md](android/README.md).
+
 ## Developing
 
 Tests, the static site's build and workflow, the edge proxy and measuring performance on a Quest
