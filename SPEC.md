@@ -1063,12 +1063,13 @@ with 400/404/500. Unknown `/api/*` → 404 JSON.
 (`illustration` null when absent; missing metadata fields are `null`.) `title` is what a library is
 shown by (`libraryTitle`), `zimTitle` the ZIM's own: they differ for Kiwix's Gutenberg ZIMs of one
 Library of Congress class (name `gutenberg_<lang>_lcc-<code>`, all titled "Project Gutenberg
-Library"), named "Gutenberg · <description> (<CODE>)", for Kiwix's whole Gutenberg collections
+Library"), named "Gutenberg · <description> (<CODE>)" (without the "Project Gutenberg books: " that
+papers2zim's descriptions begin with), for Kiwix's whole Gutenberg collections
 (`gutenberg_<lang>_all`), "Gutenberg · every book (<LANG>)" and, for `gutenberg_mul_all`,
 "Gutenberg · every book in every language", and for Wikipedia editions of one topic,
 told apart by `flavour` (the ZIM's Flavour): "<title> (introductions)" for mini, "(no pictures)" for
 nopic, the plain title for maxi. Signs and the library card leave out a description the title
-already contains. `generation` changes when
+already says (`descriptionBeside`). `generation` changes when
 libraries are added/removed/replaced or a catalogue finishes building: clients poll it and
 re-fetch. Wikisource libraries (`"kind": "wikisource"`) add `"genres": [{ "name": "Novels",
 "count": 1644 }, …]` (largest first; `shelves` = genre names) and `"indexing": null | { "stage",

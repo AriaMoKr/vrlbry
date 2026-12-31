@@ -9,6 +9,7 @@ import { blockChars } from '../public/js/core/content/html.js';
 import {
   ArchiveLibrary, Library, LibraryError, gutenbergBase, libraryIdFor, libraryTitle, parseIndexScript, splitTitle, zimUrl,
 } from '../server/library.js';
+import { descriptionBeside } from '../public/js/util/library-title.js';
 import {
   LONG_TITLE, png, writeGenericZim, writeGutenbergZim, writeOldGutenbergZim, writePapersGutenbergZim,
 } from './helpers/zim-fixtures.js';
@@ -38,9 +39,18 @@ function collectLog() {
 // ---------------------------------------------------------------------------------------------
 
 describe('library helpers', () => {
+  it('leaves out a description that the title already says', () => {
+    const [title, description] = ['Gutenberg · Naval science (V)', 'Naval science'];
+    assert.equal(descriptionBeside(title, description), '');
+    assert.equal(descriptionBeside(title, `Project Gutenberg books: ${description}`), '', 'papers2zim’s');
+    assert.equal(descriptionBeside('Physics by Wikipedia', 'Articles on physics'), 'Articles on physics');
+    assert.equal(descriptionBeside(title, null), '');
+  });
+
   it('names the Gutenberg ZIMs of one LCC class by their class', () => {
     const lcc = { kind: 'gutenberg', title: 'Project Gutenberg Library', description: 'Slavic, Baltic and Albanian languages', name: 'gutenberg_en_lcc-pg' };
     assert.equal(libraryTitle(lcc), 'Gutenberg · Slavic, Baltic and Albanian languages (PG)');
+    assert.equal(libraryTitle({ ...lcc, description: `Project Gutenberg books: ${lcc.description}` }), 'Gutenberg · Slavic, Baltic and Albanian languages (PG)', 'papers2zim’s');
     assert.equal(libraryTitle({ ...lcc, description: null }), 'Project Gutenberg Library', 'no class name: the ZIM’s title');
     assert.equal(libraryTitle({ ...lcc, name: 'gutenberg_en_all' }), 'Gutenberg · every book (EN)', 'a whole collection, by its language');
     assert.equal(libraryTitle({ ...lcc, name: 'gutenberg_mul_all' }), 'Gutenberg · every book in every language');

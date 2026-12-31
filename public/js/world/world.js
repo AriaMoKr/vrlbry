@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { BOOKCASE, PLAYER } from '../config.js';
 import { sortBooks } from '../util/books.js';
+import { descriptionBeside } from '../util/library-title.js';
 import { Bookshelves, bookcasesNeeded, packBookcases, prefixForBookcases, rangeLabel, shareBookcases } from './shelves.js';
 import { createRotunda, createHall, disposeRoom } from './room.js';
 import { canvasTexture } from './canvas-texture.js';
@@ -221,7 +222,7 @@ export class World {
       // The description, unless the title already says it (Gutenberg classes: "Gutenberg · English
       // language (PE)", §4).
       const title = lib.title || lib.name || lib.id;
-      const description = lib.description && !String(title).includes(lib.description) ? lib.description : null;
+      const description = descriptionBeside(String(title), lib.description);
       const canvas = makeSignCanvas(title,
         sec.subtitle ?? [description, sec.shown < sec.books
           ? `first ${sec.shown.toLocaleString()} of ${sec.books.toLocaleString()} books`

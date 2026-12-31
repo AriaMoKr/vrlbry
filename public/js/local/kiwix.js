@@ -9,7 +9,7 @@
 // web addresses and files still open: nothing else needs it.
 
 import { indexNamesFor } from '../core/index-versions.js';
-import { libraryTitle } from '../util/library-title.js';
+import { descriptionBeside, libraryTitle } from '../util/library-title.js';
 import { URL_INDEX_BUILD_BYTES, zimUrl } from './zim-url.js';
 
 export const CATALOG_ORIGIN = 'https://opds.library.kiwix.org';
@@ -71,7 +71,7 @@ export function parseEntries(xml, { origin = CATALOG_ORIGIN } = {}) {
       // Gutenberg's whole collections have no class to be named by.
       title,
       // The summary, unless the title already says it (a Gutenberg class).
-      about: summary && !title.toLowerCase().includes(summary.toLowerCase()) ? summary : '',
+      about: descriptionBeside(title, summary),
       articles: Number(textOf(entry, 'articleCount')) || null,
       size: Number(zim.length) || null,
       date: /_(\d{4}-\d{2})\.zim$/.exec(url)?.[1] ?? textOf(entry, 'dc:issued')?.slice(0, 7) ?? null,

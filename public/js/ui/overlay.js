@@ -9,6 +9,7 @@ import { droppedHandles } from '../local/handles.js';
 import { KiwixDialog } from './kiwix-dialog.js';
 import { keepFocus, drawInPlace, shown } from './keep-focus.js';
 import { bookIndex, matchBooks, asksArticles, findArticles, listResults, asksText, findInText } from '../search.js';
+import { descriptionBeside } from '../util/library-title.js';
 import { load, save } from '../util/storage.js';
 import { noteError } from '../debug-info.js';
 import { RESET_PARTS, defaultResetParts } from '../reset.js';
@@ -561,7 +562,7 @@ export class Overlay {
         <div class="ov-lib" data-key="lib ${esc(l.id)}">
           ${l.illustration ? `<img ${imgSrc(l.illustration)} alt="" width="40" height="40">` : ''}
           <div class="ov-lib-body"><div class="ov-lib-title">${esc(l.title)}</div>
-          <div class="ov-lib-desc">${esc(l.longDescription || (l.description && !String(l.title).includes(l.description) ? l.description : ''))}</div>
+          <div class="ov-lib-desc">${esc(l.longDescription || descriptionBeside(String(l.title), l.description))}</div>
           <div class="ov-lib-meta">${l.indexing && l.indexing.stage !== 'failed'
             ? (l.indexing.stage === 'queued' ? 'waiting to index…' : `indexing… ${Math.round((l.indexing.progress || 0) * 100)}%`)
             : `${(booksByLib[l.id]?.length || 0).toLocaleString()} ${l.kind === 'wikisource' ? 'works' : l.kind === 'wikipedia' ? `volumes (${(l.articles ?? 0).toLocaleString()} articles)` : 'books'}`} · ${esc(l.file)}${l.site ? ' · from this site' : l.url ? ` · from ${esc(hostOf(l.url))}` : ''}</div></div>
