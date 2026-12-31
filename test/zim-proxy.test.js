@@ -348,11 +348,14 @@ describe('naming the proxy (zim-url.js, build-pages --zim-proxy)', () => {
     document: { querySelector: (sel) => (meta && sel.includes('vrlbry-zim-proxy') ? { getAttribute: () => meta } : null) },
   });
 
-  it('takes the site\'s meta tag, or the page address\'s ?zimproxy=', () => {
+  it('takes the site\'s meta tag, or on this machine the page address\'s ?zimproxy=', () => {
     assert.equal(zimProxyOf(page('https://site.example/app/')), null, 'none named');
     assert.equal(zimProxyOf(page('https://site.example/app/', 'https://p.example.workers.dev')), 'https://p.example.workers.dev/');
     assert.equal(zimProxyOf(page('https://site.example/app/', 'https://p.example/base')), 'https://p.example/base/');
-    assert.equal(zimProxyOf(page('https://site.example/app/?zimproxy=https://q.example/', 'https://p.example/')), 'https://q.example/', 'the address\'s first');
+    assert.equal(zimProxyOf(page('https://site.example/app/?zimproxy=https://q.example/', 'https://p.example/')), 'https://p.example/', 'not one a link names');
+    assert.equal(zimProxyOf(page('https://site.example/app/?zimproxy=https://q.example/')), null);
+    assert.equal(zimProxyOf(page('https://site.example/app/?zimproxy=http://localhost:8094/')), null);
+    assert.equal(zimProxyOf(page('http://localhost:8080/?zimproxy=https://q.example/', 'https://p.example/')), 'https://q.example/', 'on this machine the address\'s first');
     assert.equal(zimProxyOf(page('https://site.example/app/?zimproxy=off', 'https://p.example/')), null);
     assert.equal(zimProxyOf(page('https://site.example/app/', 'http://p.example/')), null, 'not over http');
     assert.equal(zimProxyOf(page('http://localhost:8080/?zimproxy=http://localhost:8094')), 'http://localhost:8094/', 'one on this machine, for trying');

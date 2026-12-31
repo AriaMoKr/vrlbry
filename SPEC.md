@@ -450,8 +450,12 @@ whole. It works on GitHub Pages (no server) and beside a server's own libraries.
   403, an allowed one its origin back (`Vary: Origin`). Preflights get `Range` allowed for a day. The page uses it
   only when the site names it: `<meta name="vrlbry-zim-proxy" content="<base>">` in the built
   page (`build-pages.mjs --zim-proxy <url>`; the cloud workflow passes the repository variable
-  `ZIM_PROXY`), or `?zimproxy=<base>` in the page's address to try one (`off`: none); https only
-  (http on this machine). `local/zim-url.js` `zimProxyOf` reads it and `proxiedUrl` maps an
+  `ZIM_PROXY`), or, on a page served from this machine (`localhost`, `127.…`, `[::1]`),
+  `?zimproxy=<base>` in its address, to try one; https only (http on this machine). Elsewhere the
+  address names none (since 2026-12-31): anyone can write a link, and the host it named learnt
+  which ZIMs the visitor keeps and what they read, and could change it, for good, as the block
+  cache (shared by the sites on one origin) keeps what was read. `?zimproxy=off` (none) counts
+  anywhere. `local/zim-url.js` `zimProxyOf` reads it and `proxiedUrl` maps an
   address on Kiwix's mirror to the proxy's (others are read directly); `open({ url, via })` reads
   through it (§3.1 `via`) while it works and from `url` for good once it fails, with one
   warning. The library stays the file's: its catalogue `url`, the remembered addresses and the

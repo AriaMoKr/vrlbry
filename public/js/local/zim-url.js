@@ -60,16 +60,20 @@ export function onKiwixMirror(url) {
 
 /**
  * The edge proxy the site names (milestone 3 step 7, optional; tools/zim-proxy/): the page's
- * `<meta name="vrlbry-zim-proxy" content="<base>">` (tools/build-pages.mjs --zim-proxy), or the
- * page address's `?zimproxy=<base>` to try one (`?zimproxy=off`: none). Null when none is named
- * or it is not an address this page may read.
+ * `<meta name="vrlbry-zim-proxy" content="<base>">` (tools/build-pages.mjs --zim-proxy). On a page
+ * served from this machine its address's `?zimproxy=<base>` tries another. Elsewhere it names none:
+ * anyone can write a link, and the host it named would learn which ZIMs the visitor keeps and what
+ * they read, and could change it (the block cache keeps what it sent). `?zimproxy=off` (none)
+ * counts anywhere. Null when none is named or it is not an address this page may read.
  * @param {{ document?: Document, location?: Location }} [where]
  * @returns {string|null} the base, ending in '/'
  */
 export function zimProxyOf({ document = globalThis.document, location = globalThis.location } = {}) {
   let named = null;
   try {
-    named = new URL(location?.href ?? '').searchParams.get('zimproxy');
+    const page = new URL(location?.href ?? '');
+    named = page.searchParams.get('zimproxy');
+    if (named && named !== 'off' && !LOOPBACK.test(page.hostname)) named = null;
   } catch {
     // no page address (a worker, Node)
   }
