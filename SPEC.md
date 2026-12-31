@@ -370,10 +370,13 @@ whole. It works on GitHub Pages (no server) and beside a server's own libraries.
   catalogue says whether it has been (`asked`: a feed or the languages asked for; the site's
   `indexes/list.json` and this browser's store are not Kiwix's) and tells who waits for it
   (`whenAsked`, once, after the asker's turn: the tab lists without a press once the dialog has
-  read it). Until then a page asks nothing of Kiwix's server, nor any host but its own unless
-  web addresses opened before reopen as it starts (above, unchanged): the kiosk opens on the
-  Kiwix tab, and while it read the list as soon as it was drawn, Kiwix's server learnt of every
-  visit. Each visit asks anew; nothing of the asking is kept. The feed is
+  read it). Until then a page asks nothing of Kiwix's catalogue: the kiosk opens on the Kiwix tab,
+  and while it read the list as soon as it was drawn, Kiwix's server learnt of every visit. As it
+  starts it asks other hosts than its own only for the web addresses opened before, which reopen
+  (above, unchanged), for the Hallway's view out of the door (§5.3, from `ariamokr.github.io`:
+  another host wherever else the page is served) and, with `?room=`, for the shared session
+  (its relays, §5.6). Each visit asks anew; nothing of the asking is kept. A restored scene (§5.6)
+  opens the dialog again only once the visit has asked. The feed is
   machine-written and read with patterns (`parseEntries`; no DOMParser in a worker or Node).
   Each entry: its UUID, name, kind, languages, flavour, size, date, article count, thumbnail
   and the ZIM's address (through `zimUrl`: Kiwix's mirror), its title as the app shows a
@@ -1812,13 +1815,17 @@ States: `browse` → `inspect` → `opening` → `read` (and back), plus `busy` 
   `controls.viewpoint()`: x, z, eye height, yaw, pitch), `book` (library, id, title, page label,
   block anchor `{ c, b }`, the side of the spread it is on, and `pages`: 1 or 2 at a time as shown),
   `settings` (fontScale, theme, readScale, readDistance, pageView) and `ui`: `page` (the overlay's `reportUi()`: library card, search box
-  and whether its results are open, update banner, loading/error screen, toasts; as they were
-  when the help was opened, since opening it closes the search results) and the 3D panels
+  and whether its results are open, Kiwix's dialog (its kind and language), update banner,
+  loading/error screen, toasts; as they were before the press that opened the help, since a press
+  closes the search results; opened with the keyboard or the TV's remote, whose clicks have no
+  press (`detail` 0), as they are: `_uiAtClick`) and the 3D panels
   (`interaction.uiState()`: the kiosk's tab, search and list scrolling; inspect panel, toolbar,
   contents and its scrolling; the book under the pointer). `restoreScene` puts the book back,
   applies place/room/sort/reading settings (saved), rebuilds, sets the viewpoint, takes the book
   out and opens it at the anchor on the same side, one page or two as it was (`read({ at, side,
-  pages })`: page pairing depends on how a page was reached), then restores the dialogs. One scene is kept in localStorage (`scene`,
+  pages })`: page pairing depends on how a page was reached), then restores the dialogs (Kiwix's
+  only once the visit has asked for Kiwix's catalogue, §2.6: it reads it as it opens; its kind
+  and language always). One scene is kept in localStorage (`scene`,
   with `at` and a `label`): Save / Restore scene in the help dialog and on the kiosk's Shelves &
   settings tab. The help dialog also restores pasted text: a saved scene or a whole debug report
   (`parseScene`). `__vrlbry.reproduce(report)` is `restoreScene` for the console.

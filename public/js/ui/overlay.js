@@ -327,10 +327,10 @@ export class Overlay {
     });
     // The debug report describes the page as it was when the help was opened: a click there (or
     // anywhere outside the search box) closes the search results, so the state is taken on
-    // pointerdown, before that happens (capture phase).
+    // pointerdown, before that happens (capture phase; _uiAtClick).
     document.addEventListener('pointerdown', () => { this._uiBeforeClick = this.uiState(); }, true);
-    this.$('.ov-help-btn').onclick = () => {
-      this._uiAtHelp = this._uiBeforeClick ?? this.uiState();
+    this.$('.ov-help-btn').onclick = (e) => {
+      this._uiAtHelp = this._uiAtClick(e);
       this.showHelp(true);
     };
     this.$('.ov-help-close').onclick = () => this.showHelp(false);
@@ -379,8 +379,8 @@ export class Overlay {
       ta.focus();
     };
     this.$('.ov-scene-restore-text').onclick = () => this._scene?.restoreText(this.$('.ov-debug-text').value);
-    this.$('.ov-loading-debug').onclick = () => {
-      this._uiAtHelp = this._uiBeforeClick ?? this.uiState();
+    this.$('.ov-loading-debug').onclick = (e) => {
+      this._uiAtHelp = this._uiAtClick(e);
       this.showHelp(true);
       this._debug?.();
     };
@@ -838,6 +838,13 @@ export class Overlay {
     };
   }
 
+  /**
+   * uiState() as a click `e` found it: before its press, which closes the search's results. A click
+   * made with the keyboard or the TV's remote has no press of its own (detail 0), and the last one
+   * may be long ago: the page as it is now.
+   */
+  _uiAtClick(e) { return (e.detail > 0 && this._uiBeforeClick) || this.uiState(); }
+
   /** uiState() for the debug report: as it was when the help was opened, which the report comes from. */
   reportUi() { return this._uiAtHelp ?? this.uiState(); }
 
@@ -863,10 +870,10 @@ export class Overlay {
       else this._showList(false);
     }
     if (this._kiwix) {
-      if (ui.kiwix) {
-        this._kiwix._setPrefs({ ...this._kiwix._prefs(), ...ui.kiwix });
-        this._kiwix.show();
-      } else this._kiwix.hide();
+      if (ui.kiwix) this._kiwix._setPrefs({ ...this._kiwix._prefs(), ...ui.kiwix });
+      // The dialog reads Kiwix's catalogue as it opens, so a scene opens it only once this visit has asked.
+      if (ui.kiwix && this._kiwix._catalog.asked) this._kiwix.show();
+      else this._kiwix.hide();
     }
   }
 
